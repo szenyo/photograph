@@ -10,3 +10,8 @@ __pycache__/
 
 # local development scripts (not part of the public repo)
 scripts/
+
+# Devpost images: they contain real photos, never commit
+docs/media/
+docs/devpost-thumbnail*.png
+.DS_Store

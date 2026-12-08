@@ -34,6 +34,10 @@ main{padding:22px 28px 90px}
 .mark{position:fixed;right:22px;bottom:56px;opacity:.12;pointer-events:none;z-index:1}
 footer{position:fixed;left:0;right:0;bottom:0;padding:10px 28px;font-size:12.5px;color:var(--dim);background:rgba(11,12,36,.8);
  backdrop-filter:blur(8px);border-top:1px solid var(--line);z-index:4}
+button.open{display:block;margin-top:9px;font:600 12px -apple-system,system-ui,sans-serif;color:#e6e7ff;background:rgba(108,112,216,.2);
+ border:1px solid #6c70d8;border-radius:8px;padding:5px 11px;cursor:pointer}button.open:hover{background:#6c70d8;color:#fff}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:20;background:#2d2f86;border:1px solid #8c90ff;border-radius:10px;
+ padding:9px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 #lb{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(5,6,22,.93)}
 #lb.on{display:flex}#lb img{max-width:92vw;max-height:80vh;border-radius:10px;box-shadow:0 20px 60px #000}
 #lbc{color:var(--dim);text-align:center}#lbc b{color:var(--text);font-size:17px}
@@ -51,6 +55,11 @@ $('x').onclick=()=>$('lb').classList.remove('on');$('lb').onclick=e=>{if(e.targe
 $('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);
 document.onkeydown=e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')$('lb').classList.remove('on');
  if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(window._t);window._t=setTimeout(()=>e.classList.remove('on'),2600)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.open');if(!b)return;e.stopPropagation();e.preventDefault();
+ if(typeof OP==='undefined'){toast('Open in Photos is not available here');return}
+ fetch('http://127.0.0.1:'+OP.port+'/open',{method:'POST',body:OP.token+' '+b.dataset.u}).then(r=>toast(r.ok?'Opened in Photos':'Photos could not show this photo'))
+ .catch(()=>toast('PhotoGraph is no longer running, so it cannot open Photos'))},true);
 $('size').oninput=e=>document.documentElement.style.setProperty('--size',e.target.value+'px');
 """
 
@@ -64,11 +73,14 @@ def _lines(it: dict) -> tuple[str, str]:
     return cap, f"<b>{date}</b><br>{place}" + (f"<br><i>{trip}</i>" if trip else "") + (f"<div class=tag>{act}</div>" if act else "")
 
 
-def render(items: list[dict], library: str = "mine", title: str = "") -> str:
+def render(items: list[dict], library: str = "mine", title: str = "", opener: dict | None = None) -> str:
+    """opener = {"port", "token"} of the local helper (photograph.opener); without it there is no "Open in Photos" button."""
     title = " ".join(str(title or "").split())[:90]      # one line, at most 90 characters; escaped below
     tiles, data = [], []
     for it in items:
         cap, card = _lines(it)
+        u = str(it.get("uuid") or "")
+        if opener and u and it.get("src"): cap += f"<button class=open data-u='{html.escape(u)}'>Open in Photos</button>"
         src = it.get("src")
         if src: tiles.append(f"<div class=tile tabindex=0><div class=im><img src='{src}' alt=''></div><div class=cap>{cap}</div></div>")
         else: tiles.append(f"<div class=tile tabindex=0><div class=card>{card}</div></div>")
@@ -77,7 +89,7 @@ def render(items: list[dict], library: str = "mine", title: str = "") -> str:
     body = "".join(tiles) if tiles else "<div class=empty>No photos to show.</div>"
     count = f"{len(items)} photo{'s' if len(items) != 1 else ''} from {label}"
     head = (f"<h1 class=title>{html.escape(title)}</h1>" if title else "") + f"<div class=sub>{count}</div>"
-    js = JS % json.dumps(data).replace("</", "<\\/")
+    js = (f"const OP={json.dumps(opener)};" if opener else "") + JS % json.dumps(data).replace("</", "<\\/")
     return (f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             f"<title>{html.escape(title + ' · ' if title else '')}PhotoGraph</title><style>{CSS}</style>"
             f"<header><div class=brand>{LOGO.format(s=34)}<div>Photo<span>Graph</span></div></div>"
@@ -87,6 +99,6 @@ def render(items: list[dict], library: str = "mine", title: str = "") -> str:
             f"<div class=mark>{LOGO.format(s=190)}</div>"
             f"<footer>Opened locally by PhotoGraph. This page lives on your Mac; the AI agent only learns how many photos were shown. "
             f"Click a photo to enlarge, use the arrow keys to browse, Esc to close.</footer>"
-            f"<div id=lb><button id=x aria-label=Close>&times;</button><button class=nav id=prev aria-label=Previous>&lsaquo;</button>"
+            f"<div id=toast></div><div id=lb><button id=x aria-label=Close>&times;</button><button class=nav id=prev aria-label=Previous>&lsaquo;</button>"
             f"<div id=lbimg></div><div id=lbc></div><button class=nav id=next aria-label=Next>&rsaquo;</button></div>"
             f"<script>{js}</script></html>")

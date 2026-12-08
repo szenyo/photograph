@@ -191,7 +191,7 @@ def show_in_photos(uuids: list[str], title: str = "") -> dict:
     library has no images, so it shows one metadata card per photo. The model never receives the images, only the number opened.
     title: a short heading for the page, the user's request rewritten as a title in the user's language
     (for example "Where I photographed my steak"). One line, at most 90 characters."""
-    from . import page
+    from . import page, opener
     ids = list(uuids)[:48]
     meta = _photo_meta(ids)
     items = []
@@ -204,9 +204,9 @@ def show_in_photos(uuids: list[str], title: str = "") -> dict:
             if u not in paths: continue
             im = Image.open(paths[u]).convert("RGB"); im.thumbnail((900, 900))
             b = io.BytesIO(); im.save(b, "JPEG", quality=82)
-            items.append({**meta.get(u, {}), "src": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()})
+            items.append({**meta.get(u, {}), "uuid": u, "src": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()})
     f = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
-    f.write(page.render(items, core.LIBRARY, title)); f.close()
+    f.write(page.render(items, core.LIBRARY, title, None if core.LIBRARY == "demo" else opener.register({i["uuid"] for i in items}))); f.close()
     subprocess.run(["open", f.name], check=False)
     return {"opened_locally": len(items)}
 

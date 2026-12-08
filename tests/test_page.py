@@ -7,7 +7,8 @@ def test_page_branding_and_escaping():
     assert "PhotoGraph" in out and "demo library" in out and "2 photos" in out
     assert "<script>x</script>" not in out and "&lt;script&gt;" in out      # values are escaped
     assert out.count("class=tile") == 2 and "Esc to close" in out
-    assert "http://" not in out.replace("http://www.w3.org/2000/svg", "") and "https://" not in out   # no external assets
+    ext = out.replace("http://www.w3.org/2000/svg", "").replace("http://127.0.0.1:", "")      # the only URLs: the SVG namespace and the local helper
+    assert "http://" not in ext and "https://" not in ext                                    # no external assets
 
 
 def test_page_empty():
