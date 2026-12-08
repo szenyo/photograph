@@ -44,9 +44,7 @@ Why a graph and not only vectors: a vector search finds photos that *look* like 
 
 **You need:** `git`, [`uv`](https://docs.astral.sh/uv/) (it installs Python 3.12) and [Claude Code](https://claude.com/claude-code), the only MCP client I tested.
 
-### Try the demo (no Photos library needed)
-
-The repo ships a **synthetic demo library** (`demo/photograph-demo.rl`): 856 fictional photos, 6 fictional people, 10 trips and 4 albums.
+### 1. Install the server and the skill
 
 ```bash
 git clone https://github.com/szenyo/photograph && cd photograph
@@ -55,13 +53,25 @@ claude mcp add photograph -- uv run --directory "$PWD" python -m photograph.serv
 cp -r skills/photograph ~/.claude/skills/
 ```
 
-Start Claude Code in this folder and ask the questions above. With no library of your own, the server starts on the demo. The first search downloads the CLIP weights once (about 1–2 GB); after that nothing touches the network.
+- `uv sync` installs the dependencies into `.venv`.
+- `claude mcp add` registers the MCP server (16 tools) with Claude Code. `$PWD` must be the repo folder, so run it from there.
+- The skill (`skills/photograph/SKILL.md`) is what tells the agent how to use the tools: translate requests to short English phrases, check which library is open, never look at images, and ask before writing anything. Copy it to `~/.claude/skills/` for every project, or to `.claude/skills/` inside a project for that project only.
+
+Check it: `claude mcp list` should show `photograph` as connected. Then start Claude Code (a restart picks up new servers) and ask it to call `library_info`. It reports which library is open.
+
+### 2. Try the demo (no Photos library needed)
+
+The repo ships a **synthetic demo library** (`demo/photograph-demo.rl`): 856 fictional photos, 6 fictional people, 10 trips and 4 albums. With no library of your own, the server starts on it.
+
+Start Claude Code in the repo folder and ask the questions above. The first search downloads the CLIP weights once (about 1–2 GB); after that nothing touches the network.
 
 What you should see: Kyoto 2018 and Chicago 2022 as trips with no album, baseball only in the United States across three trips, and Ben as the friend you haven't seen in years.
 
 About the demo: its photos have **no pixels**. A demo photo's "image embedding" is the CLIP text embedding of a scene description plus noise, which lives in the same space as image embeddings, so search works. The `strength` labels are inflated on the demo (text matches text far better than text matches an image), and `show_in_photos` draws a metadata card per photo. The demo is built by the same code as a real library (`uv run python -m photograph.demo --force` regenerates it, deterministically) and it is read-only.
 
-### Your own library (macOS with the Photos app)
+### 3. Your own library (macOS with the Photos app)
+
+Install the server and skill first (step 1).
 
 PhotoGraph reads a real library through [`osxphotos`](https://github.com/RhetTbull/osxphotos); your terminal needs Full Disk Access. Writing albums back uses AppleScript.
 
