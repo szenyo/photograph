@@ -12,3 +12,12 @@ def test_page_branding_and_escaping():
 
 def test_page_empty():
     assert "No photos to show" in page.render([], "mine")
+
+
+def test_page_title_is_shown_escaped_and_capped():
+    out = page.render([{"src": None, "date": "2021-09-13", "place": "Chicago"}], "demo", "Where I <b>photographed</b> my steak")
+    assert "<h1 class=title>Where I &lt;b&gt;photographed&lt;/b&gt; my steak</h1>" in out
+    assert "<title>Where I &lt;b&gt;photographed&lt;/b&gt; my steak · PhotoGraph</title>" in out
+    long = page.render([], "demo", "x" * 300 + "\nsecond line")
+    assert "x" * 91 not in long and "second line" not in long
+    assert "<h1" not in page.render([], "demo")                              # no title, no heading

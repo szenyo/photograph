@@ -9,7 +9,9 @@ mcp = FastMCP("photograph")
 
 # Privacy allowlist: any key not listed here is dropped before a result is returned to the model.
 ALLOWED = {"uuid", "date", "place", "trip", "country", "score", "labels", "photos", "start", "end", "years",
-           "persons", "year", "same_day_photos", "name", "z", "label_match", "matched_labels", "strength", "album", "albums", "favorite", "size", "jaccard", "store", "albums_count", "events", "activities", "kind", "headline", "reason", "uuids"}
+           "persons", "year", "same_day_photos", "name", "z", "label_match", "matched_labels", "strength", "album", "albums", "favorite", "size", "jaccard", "store", "albums_count", "events", "activities", "kind", "headline", "reason", "uuids", "lat", "lon"}
+# lat/lon are allowed, but only the photo_coordinates tool selects them: no other query returns coordinates.
+COORD = {"lat", "lon"}
 # Confidence = agreement of two independent local signals, not a calibrated probability:
 # z = std-devs above the library-wide mean CLIP similarity for the query; label_match = a photo carries an Apple label
 # semantically matching the query. A very high z with no label support is only "possible" (CLIP can be fooled by odd prompts).
@@ -25,7 +27,7 @@ def safe(rows):
         if "ts" in r: r["date"] = str(r.pop("ts"))[:10]
         if "z" in r: r["strength"] = strength(r["z"], r.get("label_match", False))
         r.pop("rank", None)
-        out.append({k: (round(v, 3) if isinstance(v, float) else v) for k, v in r.items() if k in ALLOWED})
+        out.append({k: (round(v, 6 if k in COORD else 3) if isinstance(v, float) else v) for k, v in r.items() if k in ALLOWED})
     for r in out:
         for v in r.values():
             assert not isinstance(v, (bytes, bytearray)), "binary data must never be returned"
@@ -128,6 +130,17 @@ def places_visited(min_years: int = 3, limit: int = 15) -> list[dict]:
                           "ORDER BY years DESC, photos DESC LIMIT $n", {"m": int(min_years), "n": min(limit, 100)}))
 
 @mcp.tool()
+def photo_coordinates(uuids: list[str]) -> list[dict]:
+    """Exact GPS coordinates (lat, lon, about 0.1 m) of up to 50 photos, so you can enrich them: identify a stadium, restaurant, landmark or
+    neighbourhood from where it was taken. Photos without GPS are left out. The user knowingly allows these coordinates to reach you, but
+    they are sensitive (a cluster is someone's home): call this ONLY when the question needs more than the city name, ask for as few
+    photos as you can, and do not repeat coordinates in your answer unless the user asks. Returns uuid, lat, lon, date, place."""
+    ids = list(uuids)[:50]
+    return safe(core.rows("UNWIND $u AS id MATCH (p:Photo {uuid:id}) WHERE p.lat = p.lat AND p.lon = p.lon "
+                          "OPTIONAL MATCH (p)-[:TAKEN_IN]->(pl:Place) RETURN id AS uuid, p.lat AS lat, p.lon AS lon, p.ts AS ts, pl.name AS place",
+                          {"u": ids}))
+
+@mcp.tool()
 def photo_context(uuid: str) -> dict:
     """Graph context of one photo: date, place, country, trip, people, labels, photos taken the same day."""
     r = core.rows("MATCH (p:Photo {uuid:$u}) OPTIONAL MATCH (p)-[:TAKEN_IN]->(pl:Place) "
@@ -173,9 +186,11 @@ def _photo_meta(uuids) -> dict:
 
 
 @mcp.tool()
-def show_in_photos(uuids: list[str]) -> dict:
+def show_in_photos(uuids: list[str], title: str = "") -> dict:
     """Show photos to the USER, locally: opens a PhotoGraph page in the user's browser (grid, captions, enlarge with arrow keys). The demo
-    library has no images, so it shows one metadata card per photo. The model never receives the images, only the number opened."""
+    library has no images, so it shows one metadata card per photo. The model never receives the images, only the number opened.
+    title: a short heading for the page, the user's request rewritten as a title in the user's language
+    (for example "Where I photographed my steak"). One line, at most 90 characters."""
     from . import page
     ids = list(uuids)[:48]
     meta = _photo_meta(ids)
@@ -191,7 +206,7 @@ def show_in_photos(uuids: list[str]) -> dict:
             b = io.BytesIO(); im.save(b, "JPEG", quality=82)
             items.append({**meta.get(u, {}), "src": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()})
     f = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
-    f.write(page.render(items, core.LIBRARY)); f.close()
+    f.write(page.render(items, core.LIBRARY, title)); f.close()
     subprocess.run(["open", f.name], check=False)
     return {"opened_locally": len(items)}
 

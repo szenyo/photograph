@@ -8,7 +8,7 @@ A local Relate graph of your Apple Photos library that AI agents can query: ask 
 
 A photo library is full of connections that keyword search ignores. The same trip is spread over days and places, the same friends appear across years, and the same activity (baseball, sailing, skiing) turns up on different trips. Hand-made albums cover a fraction of it.
 
-PhotoGraph models those connections in a [Relate](https://relatedb.ai) graph and gives an AI agent 16 MCP tools plus a skill to use them. You can ask:
+PhotoGraph models those connections in a [Relate](https://relatedb.ai) graph and gives an AI agent 17 MCP tools plus a skill to use them. You can ask:
 
 - "Which trips never became an album?"
 - "Where did I watch baseball?"
@@ -54,7 +54,7 @@ cp -r skills/photograph ~/.claude/skills/
 ```
 
 - `uv sync` installs the dependencies into `.venv`.
-- `claude mcp add` registers the MCP server (16 tools) with Claude Code. `$PWD` must be the repo folder, so run it from there.
+- `claude mcp add` registers the MCP server (17 tools) with Claude Code. `$PWD` must be the repo folder, so run it from there.
 - The skill (`skills/photograph/SKILL.md`) is what tells the agent how to use the tools: translate requests to short English phrases, check which library is open, never look at images, and ask before writing anything. Copy it to `~/.claude/skills/` for every project, or to `.claude/skills/` inside a project for that project only.
 
 Check it: `claude mcp list` should show `photograph` as connected. Then start Claude Code (a restart picks up new servers) and ask it to call `library_info`. It reports which library is open.
@@ -108,12 +108,12 @@ uv run pytest        # 25 tests, a few seconds, no Photos library needed
 
 ## Tools
 
-16 MCP tools (`photograph/server.py`):
+17 MCP tools (`photograph/server.py`):
 
 | Group | Tools |
 |---|---|
 | Library | `library_info`, `select_library`, `sync_library`, `sync_status` |
-| Search | `search_photos`, `show_in_photos`, `photo_context` |
+| Search | `search_photos`, `show_in_photos`, `photo_context`, `photo_coordinates` |
 | Places and time | `countries_visited`, `places_visited`, `on_this_day`, `list_trips` |
 | Activities and albums | `list_activities`, `trip_activities`, `list_albums`, `recommend_albums`, `create_album_from_recommendation` |
 
@@ -139,8 +139,9 @@ These are graph rules with hand-set scores, not a learned model. The agent adds 
 ## Privacy
 
 - Embeddings and activity tagging run locally. The only network use is the one-time download of the CLIP weights, and it is skipped once they are cached.
-- Tools return only dates, place and trip names, counts and photo ids, through an allowlist. Captions, titles, paths, GPS and image bytes are never returned, and `tests/test_privacy.py` checks this.
-- `show_in_photos` opens a page in *your* browser; the agent learns only how many photos were shown.
+- Tools return only dates, place and trip names, counts and photo ids, through an allowlist. Captions, titles, paths and image bytes are never returned, and `tests/test_privacy.py` checks this.
+- **GPS is opt-in.** Only `photo_coordinates` returns exact coordinates, so an agent can identify a stadium or restaurant; no other tool selects them, and the skill tells the agent to call it only when the city name is not enough. Coordinates in a conversation go to your model provider like the rest of it, and a cluster of them reveals your home: leave that tool out of your agent's permissions if you don't want it.
+- `show_in_photos` opens a page in *your* browser, headed by a title the agent writes from your request; the agent learns only how many photos were shown.
 
 ## Limits
 

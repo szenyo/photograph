@@ -6,13 +6,14 @@ description: Answer questions about the user's own Apple Photos library through 
 # PhotoGraph
 
 You query a **local** photo graph through MCP tools. The library never leaves the machine: tools return counts, dates,
-place and trip names, and photo ids (uuids). You never get image bytes, file paths, GPS coordinates, captions or titles,
-and you must never try to read photo files yourself (no Read/Bash on the Photos library, thumbnails or `data/`).
+place and trip names, and photo ids (uuids). You never get image bytes, file paths, captions or titles, and exact GPS coordinates only through
+`photo_coordinates` (rule 6). You must never try to read photo files yourself (no Read/Bash on the Photos library, thumbnails or `data/`).
 
 ## Rules
 0. **Know which library is open.** Call `library_info` first: `demo` is a shipped synthetic library (fictional people and trips, photos without pixels, read-only); `mine` is the user's own. Switch with `select_library` only when the user asks. Say so when you answer from the demo.
-1. **Never look at images.** To let the user see photos, call `show_in_photos(uuids)`. It opens a page in *their* browser
-   and tells you only how many were opened. Describe what you know from metadata, never from pixels.
+1. **Never look at images.** To let the user see photos, call `show_in_photos(uuids, title)`. It opens a page in *their* browser
+   and tells you only how many were opened. Always pass a `title`: the user's request rewritten as a short heading in their own
+   language ("Where I photographed my steak"), one line, no private details beyond what they asked. Describe what you know from metadata, never from pixels.
 2. **Translate to English.** `search_photos` uses CLIP: write short English noun phrases ("fireplace", "attic",
    "snow in the mountains"), not sentences, whatever language the user wrote in. Answer in the user's language.
 3. **Prefer structured tools over search** when the question is about places, trips, activities or albums.
@@ -22,12 +23,16 @@ and you must never try to read photo files yourself (no Read/Bash on the Photos 
    Call it first without `confirm`, tell the user the album name and photo count, and set `confirm=True` only after they
    agree. Never create albums on your own initiative.
 
+6. **Coordinates are sensitive.** `photo_coordinates` returns exact GPS. Call it only when the question needs more than the city name,
+   for as few photos as possible, say that you are using location data, and do not repeat coordinates in your answer unless asked.
+   Name only what you are sure of; say when a place is your guess from the coordinates.
+
 ## Which tool for which question
 | Question | Tool |
 |---|---|
 | "How big is the library? Which one is open?" (also if results look too small) | `library_info` |
 | "Use my own library" / "use the demo" | `select_library` |
-| "Show me X" / "photos with X" | `search_photos(query, ...)`, then `show_in_photos` |
+| "Show me X" / "photos with X" | `search_photos(query, ...)`, then `show_in_photos(uuids, title)` |
 | Filters on search | `year`, `country`, `trip`, `person`, `album`, `activity`; `sort="newest"` for "last time" |
 | Weak matches | check `strength` (strong / possible / weak); raise `min_strength` if the user wants only sure hits |
 | "Which countries have I visited?" / "...where did I play baseball?" | `countries_visited(activity?)` |
@@ -37,6 +42,7 @@ and you must never try to read photo files yourself (no Read/Bash on the Photos 
 | "Which albums do I have?" | `list_albums` |
 | "Where do I keep going back to?" | `places_visited` |
 | "Tell me about this photo" | `photo_context(uuid)` |
+| "Which stadium / restaurant / landmark was that?" (the city is not enough) | `photo_coordinates(uuids)`, then identify the place from the coordinates; see rule 6 |
 | "What albums should I make?" | `recommend_albums(kind?, person?)` |
 | "Make that album" | `create_album_from_recommendation` (see rule 5) |
 | "Add my new photos" / results miss recent photos | `sync_library` (dry run counts first), then `sync_status` while it runs |

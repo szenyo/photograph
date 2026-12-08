@@ -19,7 +19,8 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;letter-spacing:-.5px}.brand span{color:var(--accent)}
 .meta{color:var(--dim);margin-left:8px}.sp{flex:1}
 .ctl{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}.ctl input{accent-color:#8a85ff;width:120px}
-main{padding:26px 28px 90px}
+main{padding:22px 28px 90px}
+.title{font-size:36px;line-height:1.15;letter-spacing:-.9px;margin:6px 0 6px}.sub{color:var(--dim);margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--size),1fr));gap:14px}
 .tile{position:relative;border-radius:14px;overflow:hidden;background:var(--panel);border:1px solid var(--line);cursor:zoom-in;
  transition:transform .15s,box-shadow .15s;outline:none}
@@ -63,7 +64,8 @@ def _lines(it: dict) -> tuple[str, str]:
     return cap, f"<b>{date}</b><br>{place}" + (f"<br><i>{trip}</i>" if trip else "") + (f"<div class=tag>{act}</div>" if act else "")
 
 
-def render(items: list[dict], library: str = "mine") -> str:
+def render(items: list[dict], library: str = "mine", title: str = "") -> str:
+    title = " ".join(str(title or "").split())[:90]      # one line, at most 90 characters; escaped below
     tiles, data = [], []
     for it in items:
         cap, card = _lines(it)
@@ -73,13 +75,15 @@ def render(items: list[dict], library: str = "mine") -> str:
         data.append({"src": src, "cap": cap, "card": card})
     label = "demo library" if library == "demo" else "your library"
     body = "".join(tiles) if tiles else "<div class=empty>No photos to show.</div>"
+    count = f"{len(items)} photo{'s' if len(items) != 1 else ''} from {label}"
+    head = (f"<h1 class=title>{html.escape(title)}</h1>" if title else "") + f"<div class=sub>{count}</div>"
     js = JS % json.dumps(data).replace("</", "<\\/")
     return (f"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>PhotoGraph: {len(items)} photos</title><style>{CSS}</style>"
+            f"<title>{html.escape(title + ' · ' if title else '')}PhotoGraph</title><style>{CSS}</style>"
             f"<header><div class=brand>{LOGO.format(s=34)}<div>Photo<span>Graph</span></div></div>"
-            f"<div class=meta>{len(items)} photo{'s' if len(items) != 1 else ''} from {label}</div><div class=sp></div>"
+            f"<div class=sp></div>"
             f"<label class=ctl>Size <input id=size type=range min=140 max=420 value=230></label></header>"
-            f"<main><div class=grid>{body}</div></main>"
+            f"<main>{head}<div class=grid>{body}</div></main>"
             f"<div class=mark>{LOGO.format(s=190)}</div>"
             f"<footer>Opened locally by PhotoGraph. This page lives on your Mac; the AI agent only learns how many photos were shown. "
             f"Click a photo to enlarge, use the arrow keys to browse, Esc to close.</footer>"
