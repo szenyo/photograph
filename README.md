@@ -20,7 +20,7 @@ PhotoGraph models those connections in a [Relate](https://relatedb.ai) graph and
 ## How it uses Relate
 
 - **Mode:** single file, on disk (`.rl`).
-- **Why this mode:** a single file is durable, so you can inspect it after the app stops, and portable, so the demo store ships in this repo. In-memory would lose the graph on exit, and a directory would be harder to share.
+- **Why this mode:** a single on-disk file keeps your graph between sessions, so the expensive work (embedding tens of thousands of photos) is done once and every later start opens in seconds. It's also one file you can back up or copy, with no database server to run and nothing that leaves your Mac. In-memory would lose the graph on exit, and a directory store would be harder to back up and move.
 - **What the graph models:** `Photo` is the hub, with `Place`, `Country`, `Person`, `Label`, `Activity`, `Album`, `Event`, `Trip`, `Day`, `Month` and `Year`.
 
 ```
@@ -141,7 +141,7 @@ These are graph rules with hand-set scores, not a learned model. The agent adds 
 - Embeddings and activity tagging run locally. The only network use is the one-time download of the CLIP weights, and it is skipped once they are cached.
 - Tools return only dates, place and trip names, counts and photo ids, through an allowlist. Captions, titles, paths and image bytes are never returned, and `tests/test_privacy.py` checks this.
 - **GPS is opt-in.** Only `photo_coordinates` returns exact coordinates, so an agent can identify a stadium or restaurant; no other tool selects them, and the skill tells the agent to call it only when the city name is not enough. Coordinates in a conversation go to your model provider like the rest of it, and a cluster of them reveals your home: leave that tool out of your agent's permissions if you don't want it.
-- `show_in_photos` opens a page in *your* browser, headed by a title the agent writes from your request; the agent learns only how many photos were shown.
+- `show_in_photos` opens a page in *your* browser, headed by a title the agent writes from your request; the agent learns only how many photos were shown. Each photo has an **Open in Photos** button that shows it in the Photos app, through a helper on `127.0.0.1` that accepts only that page's photos and a one-time token; it works while the MCP server is running.
 
 ## Limits
 
