@@ -49,7 +49,7 @@ Why a graph and not only vectors: a vector search finds photos that *look* like 
 The repo ships a **synthetic demo library** (`demo/photograph-demo.rl`): 856 fictional photos, 6 fictional people, 10 trips and 4 albums.
 
 ```bash
-git clone <repo-url> && cd <repo-folder>
+git clone https://github.com/szenyo/photograph && cd photograph
 uv sync
 claude mcp add photograph -- uv run --directory "$PWD" python -m photograph.server
 cp -r skills/photograph ~/.claude/skills/
