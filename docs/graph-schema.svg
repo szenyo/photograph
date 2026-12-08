@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1400" viewBox="0 0 2100 1400" font-family="Helvetica, Arial, sans-serif">
+<rect width="2100" height="1400" fill="#fff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+<line x1="858" y1="660" x2="487" y2="314" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="496" y1="256" x2="858" y2="166" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="849" y1="728" x2="316" y2="1029" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="874" y1="752" x2="668" y2="1173" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="914" y1="756" x2="1004" y2="1108" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="1078" y1="1177" x2="1286" y2="1202" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="1408" y1="1203" x2="1616" y2="1178" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="948" y1="667" x2="1278" y2="437" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="1384" y1="379" x2="1780" y2="223" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<path d="M1273,389 Q1078,352 959,200" fill="none" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<path d="M949,731 Q1330,974 1776,997" fill="none" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="1840" y1="258" x2="1840" y2="936" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="958" y1="702" x2="1356" y2="718" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<line x1="1346" y1="456" x2="1403" y2="658" stroke="#000" stroke-width="3.5" marker-end="url(#a)"/>
+<circle cx="900" cy="700" r="70" fill="#c9c6ff" stroke="#3b3b8f" stroke-width="5"/>
+<text x="900" y="708" text-anchor="middle" font-size="28" fill="#3b3b8f">Photo</text>
+<circle cx="440" cy="270" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="440" y="278" text-anchor="middle" font-size="25" fill="#000">Place</text>
+<circle cx="920" cy="150" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="920" y="158" text-anchor="middle" font-size="25" fill="#000">Country</text>
+<circle cx="260" cy="1060" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="260" y="1068" text-anchor="middle" font-size="25" fill="#000">Person</text>
+<circle cx="640" cy="1230" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="640" y="1238" text-anchor="middle" font-size="25" fill="#000">Label</text>
+<circle cx="1020" cy="1170" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1020" y="1178" text-anchor="middle" font-size="25" fill="#000">Day</text>
+<circle cx="1350" cy="1210" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1350" y="1218" text-anchor="middle" font-size="25" fill="#000">Month</text>
+<circle cx="1680" cy="1170" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1680" y="1178" text-anchor="middle" font-size="25" fill="#000">Year</text>
+<circle cx="1330" cy="400" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1330" y="408" text-anchor="middle" font-size="25" fill="#000">Event</text>
+<circle cx="1840" cy="200" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1840" y="208" text-anchor="middle" font-size="25" fill="#000">Trip</text>
+<circle cx="1840" cy="1000" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1840" y="1008" text-anchor="middle" font-size="25" fill="#000">Album</text>
+<circle cx="1420" cy="720" r="58" fill="#fff" stroke="#000" stroke-width="4"/>
+<text x="1420" y="728" text-anchor="middle" font-size="25" fill="#000">Activity</text>
+<text transform="translate(672,487) rotate(43.1) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">TAKEN_IN</text>
+<text transform="translate(677,211) rotate(-14.0) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_COUNTRY</text>
+<text transform="translate(583,879) rotate(330.6) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">SHOWS</text>
+<text transform="translate(771,962) rotate(296.1) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">DEPICTS</text>
+<text transform="translate(959,932) rotate(75.7) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">ON_DAY</text>
+<text transform="translate(1182,1190) rotate(6.9) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_MONTH</text>
+<text transform="translate(1512,1190) rotate(-6.9) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_YEAR</text>
+<text transform="translate(1113,552) rotate(-34.9) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_EVENT</text>
+<text transform="translate(1582,301) rotate(-21.4) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">PART_OF</text>
+<text transform="translate(1097,323) rotate(31.0) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_COUNTRY</text>
+<text transform="translate(1346,919) rotate(17.8) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">IN_ALBUM</text>
+<text transform="translate(1840,597) rotate(90.0) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">OVERLAPS</text>
+<text transform="translate(1157,710) rotate(2.2) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">SHOWS_ACTIVITY</text>
+<text transform="translate(1374,557) rotate(74.3) translate(0,-12)" text-anchor="middle" font-size="24" fill="#000" stroke="#fff" stroke-width="7" paint-order="stroke">HAS_ACTIVITY</text>
+<line x1="680" y1="700" x2="830" y2="700" stroke="#888" stroke-width="2" stroke-dasharray="6 6"/>
+<rect x="416" y="613" width="264" height="174" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="427" y="644" font-size="21" fill="#000">uuid: String</text><text x="427" y="671" font-size="21" fill="#000">ts: DateTime</text><text x="427" y="698" font-size="21" fill="#000">year: Integer</text><text x="427" y="725" font-size="21" fill="#000">lat, lon: Float</text><text x="427" y="752" font-size="21" fill="#000">embedding: Vector(512)</text><text x="427" y="779" font-size="21" fill="#000">favorite: Boolean</text>
+<rect x="213" y="250" width="155" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="224" y="282" font-size="21" fill="#000">name: String</text>
+<rect x="842" y="41" width="155" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="853" y="72" font-size="21" fill="#000">name: String</text>
+<rect x="182" y="1132" width="155" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="193" y="1163" font-size="21" fill="#000">name: String</text>
+<rect x="413" y="1210" width="155" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="424" y="1242" font-size="21" fill="#000">name: String</text>
+<rect x="953" y="1242" width="133" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="964" y="1273" font-size="21" fill="#000">date: Date</text>
+<rect x="1278" y="1282" width="144" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1289" y="1313" font-size="21" fill="#000">key: String</text>
+<rect x="1597" y="1242" width="166" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1608" y="1273" font-size="21" fill="#000">year: Integer</text>
+<rect x="1402" y="374" width="352" height="147" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1413" y="406" font-size="21" fill="#000">id: String</text><text x="1413" y="432" font-size="21" fill="#000">start, end: DateTime</text><text x="1413" y="460" font-size="21" fill="#000">n: Integer</text><text x="1413" y="486" font-size="21" fill="#000">place: String</text><text x="1413" y="514" font-size="21" fill="#000">kind: away | regular | unknown</text>
+<rect x="1681" y="35" width="319" height="93" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1692" y="66" font-size="21" fill="#000">name: String</text><text x="1692" y="93" font-size="21" fill="#000">start, end: DateTime</text><text x="1692" y="120" font-size="21" fill="#000">n_photos, n_events: Integer</text>
+<rect x="1741" y="1072" width="199" height="66" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1752" y="1103" font-size="21" fill="#000">id, name: String</text><text x="1752" y="1130" font-size="21" fill="#000">size: Integer</text>
+<rect x="1492" y="700" width="155" height="39" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1503" y="732" font-size="21" fill="#000">name: String</text>
+<rect x="1090" y="742" width="177" height="66" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1101" y="773" font-size="21" fill="#000">score: Float</text><text x="1101" y="800" font-size="21" fill="#000">method: String</text>
+<rect x="1170" y="575" width="155" height="66" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1181" y="606" font-size="21" fill="#000">n: Integer</text><text x="1181" y="633" font-size="21" fill="#000">share: Float</text>
+<rect x="1640" y="620" width="188" height="66" rx="9" fill="#fff" stroke="#000" stroke-width="2"/><text x="1651" y="651" font-size="21" fill="#000">jaccard: Float</text><text x="1651" y="678" font-size="21" fill="#000">shared: Integer</text>
+<text x="1050.0" y="1384" text-anchor="middle" font-size="26" fill="#444">PhotoGraph schema: 12 node labels, 13 relationship types. Properties shown as types.</text>
+</svg>

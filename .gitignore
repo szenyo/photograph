@@ -1,0 +1,12 @@
+.venv/
+data/
+*.rl
+__pycache__/
+.env
+
+# the shipped synthetic demo library is the one store that IS committed
+!demo/
+!demo/photograph-demo.rl
+
+# local development scripts (not part of the public repo)
+scripts/

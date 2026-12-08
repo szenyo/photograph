@@ -1,0 +1,25 @@
+[project]
+name = "photograph"
+version = "0.1.0"
+description = "MCP toolkit and skill that turn an Apple Photos library into a local Relate graph for AI agents: natural-language search, trips, activities and album recommendations."
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=1.2,<2",
+    "open-clip-torch>=4.2.2",
+    "osxphotos>=0.78.2",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "pyarrow>=26.0.1",
+    "relate-db>=1.5.0",
+    "torch>=2.15.0",
+    "transformers>=5.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
