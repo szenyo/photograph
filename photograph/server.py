@@ -1,6 +1,6 @@
 """MCP server (stdio): ask about your photo library. Metadata only: no image bytes or file paths ever reach the model.
 Viewing happens locally via show_in_photos (opens a page in your browser; the model only learns how many were opened)."""
-import base64, html, io, os, subprocess, tempfile
+import base64, io, os, subprocess, tempfile
 from mcp.server.fastmcp import FastMCP
 import threading
 from . import core, recommend as rec, export, ingest
@@ -164,34 +164,36 @@ def _thumb_paths(uuids):
     return out
 
 
-def _demo_cards(uuids) -> list[str]:
-    """The demo photos have no pixels: draw a card per photo from its graph metadata."""
+def _photo_meta(uuids) -> dict:
+    """uuid -> date/place/trip/activity for the local results page (shown to the user only, never returned to the model)."""
     rs = core.rows("UNWIND $u AS id MATCH (p:Photo {uuid:id}) OPTIONAL MATCH (p)-[:TAKEN_IN]->(pl:Place) "
                    "OPTIONAL MATCH (p)-[:IN_EVENT]->(:Event)-[:PART_OF]->(t:Trip) OPTIONAL MATCH (p)-[:SHOWS_ACTIVITY]->(a:Activity) "
-                   "RETURN p.ts AS ts, pl.name AS place, t.name AS trip, a.name AS act", {"u": list(uuids)[:48]})
-    return [f"<div style='display:inline-block;width:190px;height:130px;margin:4px;padding:10px;border-radius:8px;background:#eef;font:13px system-ui;vertical-align:top'>"
-            f"<b>{html.escape(str(r['ts'])[:10])}</b><br>{html.escape(r['place'] or '(no location)')}<br>"
-            f"<i>{html.escape(r['trip'] or '')}</i><br>{html.escape(r['act'] or '')}</div>" for r in rs]
+                   "RETURN id AS uuid, p.ts AS date, pl.name AS place, t.name AS trip, a.name AS activity", {"u": list(uuids)})
+    return {r["uuid"]: r for r in rs}
 
 
 @mcp.tool()
 def show_in_photos(uuids: list[str]) -> dict:
-    """Show photos to the USER, locally: opens a page in the user's browser with thumbnails (the demo library has no images,
-    so it shows one metadata card per photo). The model never receives the images, only the number opened."""
+    """Show photos to the USER, locally: opens a PhotoGraph page in the user's browser (grid, captions, enlarge with arrow keys). The demo
+    library has no images, so it shows one metadata card per photo. The model never receives the images, only the number opened."""
+    from . import page
+    ids = list(uuids)[:48]
+    meta = _photo_meta(ids)
+    items = []
     if core.LIBRARY == "demo":
-        figs = _demo_cards(uuids)
+        items = [{**meta[u]} for u in ids if u in meta]
     else:
         from PIL import Image
-        paths, figs = _thumb_paths(list(uuids)[:48]), []
-        for u in list(uuids)[:48]:
+        paths = _thumb_paths(ids)
+        for u in ids:
             if u not in paths: continue
-            im = Image.open(paths[u]).convert("RGB"); im.thumbnail((360, 360))
-            b = io.BytesIO(); im.save(b, "JPEG", quality=80)
-            figs.append(f"<img style='height:200px;margin:4px;border-radius:6px' src='data:image/jpeg;base64,{base64.b64encode(b.getvalue()).decode()}'>")
-    f = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False)
-    f.write("<meta charset=utf-8>" + "".join(figs)); f.close()
+            im = Image.open(paths[u]).convert("RGB"); im.thumbnail((900, 900))
+            b = io.BytesIO(); im.save(b, "JPEG", quality=82)
+            items.append({**meta.get(u, {}), "src": "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()})
+    f = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+    f.write(page.render(items, core.LIBRARY)); f.close()
     subprocess.run(["open", f.name], check=False)
-    return {"opened_locally": len(figs)}
+    return {"opened_locally": len(items)}
 
 def _warm():  # load model, labels and store in the background so the first real call isn't a 40 s cold start
     try:
