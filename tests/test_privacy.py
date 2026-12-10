@@ -26,3 +26,11 @@ def test_only_photo_coordinates_selects_gps():
         if name == "photo_coordinates" or not callable(fn) or getattr(fn, "__module__", "") != "photograph.server": continue
         assert "p.lat" not in inspect.getsource(fn), f"{name} must not select coordinates"
     assert safe([{"uuid": "u", "lat": 32.7473012345, "lon": -97.0845}]) == [{"uuid": "u", "lat": 32.747301, "lon": -97.0845}]
+
+
+def test_server_sends_its_rules_to_any_client():
+    from photograph import server
+    text = server.INSTRUCTIONS
+    assert server.mcp.instructions == text and len(text) < 3000
+    for must in ("library_info", "show_in_photos", "title", "confirm", "photo_coordinates", "Never try to read photo files"):
+        assert must in text

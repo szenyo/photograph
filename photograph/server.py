@@ -5,7 +5,17 @@ from mcp.server.fastmcp import FastMCP
 import threading
 from . import core, recommend as rec, export, ingest
 
-mcp = FastMCP("photograph")
+INSTRUCTIONS = """PhotoGraph: tools over the user's LOCAL Apple Photos graph. The rules:
+1. Call library_info first: it says which library is open ('demo' = fictional, 'mine' = the user's own). Switch only when asked (select_library).
+2. Never try to read photo files or look at images. To let the user SEE photos call show_in_photos(uuids, title): it opens a page in THEIR browser and you only learn a count. Always pass a short title: the user's request rewritten as a heading, in the user's language.
+3. search_photos: translate the request to a SHORT ENGLISH noun phrase ('attic with wooden beams'), use the filters (year, country, trip, person, album, activity) instead of extra words, and read `strength`: say when matches are only 'possible' or 'weak'. Activity tags are automatic (about 83-93% precise).
+4. For where/when/which-trips/which-countries questions prefer countries_visited, list_trips, trip_activities, places_visited and on_this_day over many searches.
+5. For album ideas use recommend_albums and preview with show_in_photos.
+6. WRITES NEED A YES: create_album_from_recommendation and sync_library change the user's data. Call them first without confirm, report the album name and photo count, and set confirm=True only after the user agrees. Never on your own initiative.
+7. COORDINATES ARE SENSITIVE: photo_coordinates returns exact GPS. Use it only when the city name is not enough (which stadium or restaurant), for as few photos as possible, say that you are using location data, and do not repeat coordinates unless asked. Name only what you are sure of and say when it is your guess.
+8. About a third of photos have no GPS; they are placed through their event, so a country can occasionally be wrong for a stray photo."""
+
+mcp = FastMCP("photograph", instructions=INSTRUCTIONS)
 
 # Privacy allowlist: any key not listed here is dropped before a result is returned to the model.
 ALLOWED = {"uuid", "date", "place", "trip", "country", "score", "labels", "photos", "start", "end", "years",

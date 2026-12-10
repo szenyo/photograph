@@ -57,6 +57,17 @@ cp -r skills/photograph ~/.claude/skills/
 - `claude mcp add` registers the MCP server (17 tools) with Claude Code. `$PWD` must be the repo folder, so run it from there.
 - The skill (`skills/photograph/SKILL.md`) is what tells the agent how to use the tools: translate requests to short English phrases, check which library is open, never look at images, and ask before writing anything. Copy it to `~/.claude/skills/` for every project, or to `.claude/skills/` inside a project for that project only.
 
+**Claude Desktop instead of Claude Code?** Add the server to `~/Library/Application Support/Claude/claude_desktop_config.json` under `mcpServers` (use the full path to `uv`, because Desktop starts programs with a short `PATH`; `which uv` shows it), then quit and reopen the app:
+
+```json
+"photograph": {
+  "command": "/full/path/to/uv",
+  "args": ["run", "--directory", "/full/path/to/photograph", "python", "-m", "photograph.server"]
+}
+```
+
+The skill is optional: the server also sends its core rules (check the library, never look at images, always pass a page title, writes need a yes, coordinates are sensitive) to any MCP client when it connects, so it works where skills are not available. The skill adds more detail. I ran my own test sessions in Claude Code; the Desktop setup is the same server and was not part of those runs.
+
 Check it: `claude mcp list` should show `photograph` as connected. Then start Claude Code (a restart picks up new servers) and ask it to call `library_info`. It reports which library is open.
 
 ### 2. Try the demo (no Photos library needed)
